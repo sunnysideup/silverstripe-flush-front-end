@@ -88,7 +88,7 @@ class FlushRecord extends DataObject implements Flushable
         if (Security::database_is_ready() && Director::is_cli() && false === self::$done) {
             self::$done = true;
             register_shutdown_function(function () {
-                $obj = \Sunnysideup\FlushFrontEnd\Model\FlushRecord::create();
+                $obj = FlushRecord::create();
                 $obj->write();
                 sleep(2);
                 $code = $obj->Code;

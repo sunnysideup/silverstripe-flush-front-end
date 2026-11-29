@@ -7,7 +7,6 @@ use SilverStripe\Control\Controller;
 use SilverStripe\Control\Director;
 use SilverStripe\Control\Middleware\HTTPCacheControlMiddleware;
 use SilverStripe\Core\ClassInfo;
-use SilverStripe\Core\Convert;
 use SilverStripe\Core\Flushable;
 use SilverStripe\Core\Manifest\ClassLoader;
 use SilverStripe\Core\Resettable;
@@ -89,7 +88,7 @@ This needs to be run from the front-end.
         $code = (string) $request->param('ID');
         if ($code) {
             $obj = $this->getFlushRecord($code);
-            if ($obj instanceof \Sunnysideup\FlushFrontEnd\Model\FlushRecord) {
+            if ($obj instanceof FlushRecord) {
                 // mark as done first
                 $obj->Done = true;
                 $obj->write();
@@ -177,7 +176,7 @@ ERROR: FRONT-END NOT FLUSHED
             } else {
                 try {
                     unlink($filePath); // Delete files
-                } catch (Exception $e) {
+                } catch (Exception) {
                 }
             }
         }
