@@ -20,13 +20,13 @@ use Sunnysideup\FlushFrontEnd\Control\FlushReceiver;
  * @property ?string $Code
  * @property ?string $Response
  * @property bool $Done
- * @mixin FileLinkTracking
  * @mixin AssetControlExtension
- * @mixin SiteTreeLinkTracking
- * @mixin RecursivePublishable
- * @mixin VersionedStateExtension
  * @mixin DataObjectExtension
+ * @mixin FileLinkTracking
  * @mixin FixBooleanSearchAsExtension
+ * @mixin RecursivePublishable
+ * @mixin SiteTreeLinkTracking
+ * @mixin VersionedStateExtension
  */
 class FlushRecord extends DataObject implements Flushable
 {
@@ -97,23 +97,34 @@ class FlushRecord extends DataObject implements Flushable
                 $url = Director::absoluteURL(
                     Controller::join_links(FlushReceiver::my_url_segment(), 'do', $code)
                 );
+                // the credentials are sent as an Authorization header, never as part of the url (that gets printed / logged).
+                $userPwd = '';
                 if (! Director::isLive()) {
                     $user = Environment::getEnv('SS_BASIC_AUTH_USER') ?: Environment::getEnv('SS_BASIC_AUTH_USERNAME') ?: Environment::getEnv('SS_DEFAULT_ADMIN_USERNAME') ?: Environment::getEnv('SS_DEFAULT_ADMIN_USERNAME');
                     $pass = Environment::getEnv('SS_BASIC_AUTH_PASSWORD');
                     if ($user && $pass) {
-                        $url = str_replace('://', '://' . $user . ':' . $pass . '@', $url);
+                        $userPwd = $user . ':' . $pass;
                     }
                 }
 
                 DB::alteration_message('Creating flush link: ' . $url);
                 // Create a new cURL resource
                 $ch = curl_init();
+                if ($userPwd !== '') {
+                    curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+                    curl_setopt($ch, CURLOPT_USERPWD, $userPwd);
+                }
+                curl_setopt($ch, CURLOPT_FOLLOWLOCATION, false);
+                curl_setopt($ch, CURLOPT_TIMEOUT, 300);
 
                 // Set the file URL to fetch through cURL
                 curl_setopt($ch, CURLOPT_URL, $url);
 
                 // Do not check the SSL certificates
-                curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+                if (Director::isDev()) {
+                    // nosemgrep: php.lang.security.curl-ssl-verifypeer-off.curl-ssl-verifypeer-off
+                    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+                }
 
                 // Return the actual result of the curl result instead of success code
                 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
