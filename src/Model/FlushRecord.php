@@ -147,10 +147,8 @@ class FlushRecord extends DataObject implements Flushable
     protected function onBeforeWrite()
     {
         parent::onBeforeWrite();
-        $hex = bin2hex(random_bytes(18));
-        $code = serialize($hex);
-        $code = preg_replace('#[^a-zA-Z0-9]+#', '', $code);
-
-        $this->Code = $code;
+        if (! $this->Code) {
+            $this->Code = bin2hex(random_bytes(18));
+        }
     }
 }
