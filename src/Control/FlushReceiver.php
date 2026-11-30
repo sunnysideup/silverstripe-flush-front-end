@@ -50,7 +50,7 @@ class FlushReceiver extends Controller
             $objects = $this->getUsableFlushRecords();
             foreach ($objects as $obj) {
                 echo $obj->dbObject('LastEdited')->ago() . ' - ' . $obj->Code;
-                if (! Director::is_cli()) {
+                if (Director::is_cli()) {
                     echo PHP_EOL;
                 } else {
                     echo '<br />';
